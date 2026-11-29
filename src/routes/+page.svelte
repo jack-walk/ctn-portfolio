@@ -156,7 +156,7 @@
   .container {
     --content-bar-gap: var(--spacing-md);
     padding-top: calc(var(--spacing-xxs) + 2px);
-    padding-bottom: 0.5rem;
+    padding-bottom: 0.75rem;
   }
 
   .container :global(.rule) {
@@ -239,7 +239,12 @@
     }
 
     .container {
-      padding-bottom: 0.25rem;
+      padding-bottom: 0.5rem;
+    }
+
+    .burrow-message {
+      font-size: var(--font-size-base);
+      padding: var(--spacing-sm);
     }
   }
 

@@ -95,7 +95,7 @@ for real content later.
     border: var(--border-width-thin) solid var(--color-border);
     background: transparent;
     padding: var(--spacing-xs) var(--spacing-sm);
-    color: var(--color-text);
+    color: var(--color-text) !important;
     font-family: var(--font-serif);
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-bold);
@@ -105,12 +105,12 @@ for real content later.
   }
 
   .panel-toggle:hover {
-    color: var(--color-accent);
+    color: var(--color-text) !important;
     border-color: var(--color-accent);
   }
 
   .panel-toggle.active {
-    color: var(--color-accent);
+    color: var(--color-text) !important;
     border-color: var(--color-accent);
     position: relative;
     z-index: 2;
@@ -148,7 +148,7 @@ for real content later.
 
   .panel-content p {
     margin: var(--spacing-xs) 0 0;
-    color: var(--color-medium-gray);
+    color: var(--color-text) !important;
     font-size: var(--font-size-sm);
     line-height: var(--leading-caption);
   }
@@ -159,7 +159,7 @@ for real content later.
     font-size: var(--font-size-md);
     text-transform: uppercase;
     letter-spacing: var(--letter-spacing-wide);
-    color: var(--color-text);
+    color: var(--color-text) !important;
   }
 
   .panel-content :global(ul) {
@@ -169,13 +169,13 @@ for real content later.
 
   .panel-content :global(li) {
     margin-bottom: var(--spacing-xs);
-    color: var(--color-medium-gray);
+    color: var(--color-text) !important;
     font-size: var(--font-size-sm);
     line-height: var(--leading-caption);
   }
 
   .panel-content :global(strong) {
-    color: var(--color-text);
+    color: var(--color-text) !important;
   }
 
   @include mobile {

@@ -302,6 +302,8 @@ ClipsScaffold.svelte — Portfolio clip rows with spotlight and shuffle controls
     width: 100%;
     left: 0;
     top: 0;
+    height: 0;
+    overflow: hidden;
     visibility: hidden;
     pointer-events: none;
     z-index: -1;
@@ -326,11 +328,10 @@ ClipsScaffold.svelte — Portfolio clip rows with spotlight and shuffle controls
   .clip-row h3 {
     margin: 0;
     width: fit-content;
-    padding: 0.35rem 0.65rem;
-    border-radius: 2px;
-    border: 1px solid #b5b5b5;
-    background: #dedede;
-    color: #202020;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--color-text);
     font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI',
       Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif !important;
     font-size: var(--font-size-sm);
@@ -341,10 +342,10 @@ ClipsScaffold.svelte — Portfolio clip rows with spotlight and shuffle controls
   }
 
   .shuffle-button {
-    border: 1px solid #9a9a9a;
+    border: var(--border-width-thin) solid var(--color-border);
     border-radius: 2px;
-    background: #cfcfcf;
-    color: #1f1f1f;
+    background: color-mix(in srgb, var(--color-accent) 12%, var(--color-white));
+    color: color-mix(in srgb, var(--color-text) 62%, var(--color-white));
     padding: 0.35rem 0.65rem;
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-medium);
@@ -353,7 +354,7 @@ ClipsScaffold.svelte — Portfolio clip rows with spotlight and shuffle controls
     letter-spacing: var(--letter-spacing-wide);
     text-transform: uppercase;
     cursor: pointer;
-    box-shadow: 0 2px 0 #8f8f8f;
+    box-shadow: 0 2px 0 color-mix(in srgb, var(--color-accent) 25%, var(--color-border));
     transition:
       transform 0.15s ease,
       box-shadow 0.15s ease,
@@ -362,15 +363,15 @@ ClipsScaffold.svelte — Portfolio clip rows with spotlight and shuffle controls
   }
 
   .shuffle-button:hover {
-    border-color: #6f6f6f;
-    color: #111;
+    border-color: var(--color-accent);
+    color: color-mix(in srgb, var(--color-text) 62%, var(--color-white));
     transform: translateY(-1px);
-    box-shadow: 0 3px 0 #7f7f7f;
+    box-shadow: 0 3px 0 color-mix(in srgb, var(--color-accent) 35%, var(--color-border));
   }
 
   .shuffle-button:active {
     transform: translateY(1px);
-    box-shadow: 0 1px 0 #777;
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--color-accent) 25%, var(--color-border));
   }
 
   .clip-grid {
@@ -493,8 +494,19 @@ ClipsScaffold.svelte — Portfolio clip rows with spotlight and shuffle controls
 
   @include mobile {
     .clip-row + .clip-row {
-      border-top: var(--border-width-thin) solid var(--color-border);
+      border-top: none;
+      position: relative;
       padding-top: var(--spacing-md);
+    }
+
+    .clip-row + .clip-row::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(100%, 24rem);
+      border-top: var(--border-width-thin) solid var(--color-border);
     }
 
     .clip-grid {

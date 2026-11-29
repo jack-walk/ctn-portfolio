@@ -30,4 +30,10 @@ Accepts a string and renders paragraphs separated by blank lines.
   .now-next p:last-child {
     margin-bottom: 0;
   }
+
+  @media (max-width: 900px) {
+    .now-next p:nth-child(3) {
+      display: none;
+    }
+  }
 </style>
