@@ -286,8 +286,13 @@ describe('ClipsScaffold', () => {
       },
     });
 
-    expect(screen.getByText('A text-only proud story card')).toBeTruthy();
-    expect(screen.getByText('Data')).toBeTruthy();
+    const archiveCards = container.querySelectorAll('a.clip-card--text');
+    expect(archiveCards).toHaveLength(3);
+    const storyCard = Array.from(archiveCards).find((card) =>
+      card.textContent.includes('A text-only proud story card')
+    );
+    expect(storyCard).toBeTruthy();
+    expect(storyCard.textContent).toContain('Data');
     expect(container.querySelectorAll('.clip-card--text img')).toHaveLength(0);
   });
 });
