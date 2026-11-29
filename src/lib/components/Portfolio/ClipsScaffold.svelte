@@ -99,7 +99,9 @@ ClipsScaffold.svelte — Portfolio clip rows with spotlight and shuffle controls
     (spotlight.items ?? []).slice(0, CARDS_PER_ROW)
   );
 
-  let visibleProudStories = $state([]);
+  let visibleProudStories = $derived(
+    normalizedBestClips.slice(0, CARDS_PER_ROW)
+  );
   let measuredCardMinHeight = $state(0);
   let measureGridEl = $state();
 
