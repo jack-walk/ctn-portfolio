@@ -4,8 +4,9 @@ ClipsScaffold.svelte — Portfolio clip rows with spotlight and shuffle controls
 -->
 <script>
   import { asset } from '$app/paths';
-  import { browser } from '$app/environment';
   import { tick } from 'svelte';
+
+  const browser = typeof window !== 'undefined';
 
   const CARDS_PER_ROW = 3;
 
