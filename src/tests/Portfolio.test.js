@@ -208,23 +208,22 @@ describe('ProfilePanelsScaffold', () => {
 });
 
 describe('ClipsScaffold', () => {
-  it('renders featured card images when provided', () => {
+  it('renders spotlight card images when provided', () => {
     render(ClipsScaffold, {
       props: {
-        clipGroups: [
-          {
-            label: 'Data',
-            items: [
-              {
-                headline: 'Mapped story',
-                href: '#',
-                featured: true,
-                image: '/photos/storybook/data-dashboard.png',
-                imageAlt: 'Sample dashboard graphic',
-              },
-            ],
-          },
-        ],
+        spotlight: {
+          label: 'Spotlight',
+          items: [
+            {
+              headline: 'Mapped story',
+              href: '#',
+              outlet: 'Newsroom',
+              date: 'Jan. 1, 2026',
+              image: '/photos/storybook/data-dashboard.png',
+              imageAlt: 'Sample dashboard graphic',
+            },
+          ],
+        },
       },
     });
 
@@ -234,25 +233,61 @@ describe('ClipsScaffold', () => {
     );
   });
 
-  it('keeps a placeholder area for featured cards without images', () => {
+  it('keeps a placeholder area for spotlight cards without images', () => {
     const { container } = render(ClipsScaffold, {
       props: {
-        clipGroups: [
+        spotlight: {
+          label: 'Spotlight',
+          items: [
+            {
+              headline: 'Placeholder audio story',
+              href: '#',
+              outlet: 'Audio Files',
+              date: 'Jan. 2, 2026',
+            },
+          ],
+        },
+      },
+    });
+
+    expect(container.querySelector('.card-media--placeholder')).toBeTruthy();
+    expect(screen.getByText('Image placeholder')).toBeTruthy();
+  });
+
+  it('renders proud story cards from best clips with tags and no images', () => {
+    const { container } = render(ClipsScaffold, {
+      props: {
+        bestClips: [
           {
-            label: 'Audio',
-            items: [
-              {
-                headline: 'Placeholder audio story',
-                href: '#',
-                featured: true,
-              },
-            ],
+            id: 'clip-1',
+            url: 'https://example.com/story',
+            title: 'A text-only proud story card',
+            newsroom: 'Example News',
+            date: 'March 1, 2026',
+            tags: ['Data', 'Health'],
+          },
+          {
+            id: 'clip-2',
+            url: 'https://example.com/story-2',
+            title: 'Another story',
+            newsroom: 'Example News',
+            date: 'March 2, 2026',
+            tags: ['LGBTQ+'],
+          },
+          {
+            id: 'clip-3',
+            url: 'https://example.com/story-3',
+            title: 'Third story',
+            newsroom: 'Example News',
+            date: 'March 3, 2026',
+            tags: [],
           },
         ],
       },
     });
 
-    expect(container.querySelector('.thumb--placeholder')).toBeTruthy();
-    expect(screen.getByText('Image placeholder')).toBeTruthy();
+    expect(screen.getByText('A text-only proud story card')).toBeTruthy();
+    expect(screen.getByText('Data')).toBeTruthy();
+    expect(container.querySelectorAll('.clip-card--text img')).toHaveLength(0);
   });
 });

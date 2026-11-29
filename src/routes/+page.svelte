@@ -13,6 +13,10 @@
   let { data } = $props();
   const content = $derived(data.content);
   const homepageSections = $derived(data.homepageSections);
+  const spotlight = $derived({
+    label: homepageSections.clipsScaffold.spotlight.label,
+    items: data.spotlightClips,
+  });
 
   let quartersRemoved = $state(0);
 
@@ -101,7 +105,10 @@
 
   <ClipsScaffold
     heading={homepageSections.clipsScaffold.heading}
-    clipGroups={homepageSections.clipsScaffold.clipGroups}
+    {spotlight}
+    proudStories={homepageSections.clipsScaffold.proudStories}
+    proudPhotos={homepageSections.clipsScaffold.proudPhotos}
+    bestClips={data.bestClips}
   />
 
   <Rule />
