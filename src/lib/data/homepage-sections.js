@@ -135,71 +135,14 @@ const homepageSections = {
   },
 
   clipsScaffold: {
-    heading: "I've reported on...",
+    heading: '',
     spotlight: {
-      label: 'Spotlight',
+      label: 'The latest hits',
       items: [],
     },
     proudStories: {
-      label: "Stories I'm proud of",
-      shuffleLabel: 'Shuffle stories',
-    },
-    proudPhotos: {
-      label: "Photos I'm proud of",
-      shuffleLabel: 'Shuffle photos',
-      items: [
-        {
-          headline: 'Stonewall protest',
-          date: 'Feb. 12, 2026',
-          image: '/photos/stonewall.avif',
-          imageAlt:
-            'A protester raises a fist and a sign outside Stonewall Inn.',
-        },
-        {
-          headline: 'AIDS Walk New York',
-          date: 'May 19, 2026',
-          image: '/photos/aidswalk.avif',
-          imageAlt: 'Participants move through a city street during AIDS Walk.',
-        },
-        {
-          headline: 'Palantir die-in protest',
-          date: 'March 23, 2026',
-          image: '/photos/palantir.avif',
-          imageAlt:
-            "Protesters lay in a street for a 'die-in' demonstration.",
-        },
-        {
-          headline: 'Community food access',
-          date: 'April 7, 2025',
-          image: '/photos/foodbank.jpg',
-          imageAlt: 'Volunteers sort shelves at a food bank.',
-        },
-        {
-          headline: 'Tree risks in Marine Park',
-          date: 'May 17, 2026',
-          image: '/photos/powerline.jpeg',
-          imageAlt: 'Power lines cut through a tree.',
-        },
-        {
-          headline: 'Wedding officiant paperwork',
-          date: 'December 17, 2025',
-          image: '/photos/certificates.jpg',
-          imageAlt: 'Marriage officiant certificates on a table.',
-        },
-        {
-          headline: 'Street-level community reporting',
-          date: 'March 13, 2026',
-          image: '/photos/familyremoval.png',
-          imageAlt: 'A city council press conference.',
-        },
-        {
-          headline: 'Middleway community concerns',
-          date: 'December 10, 2024',
-          image: '/photos/middleway.jpg',
-          imageAlt:
-            'A woman stands in a village street holding a black-and-white photo of what the street used to look like.',
-        },
-      ],
+      label: 'From the archive',
+      shuffleLabel: 'Shuffle',
     },
   },
 

@@ -107,7 +107,6 @@
     heading={homepageSections.clipsScaffold.heading}
     {spotlight}
     proudStories={homepageSections.clipsScaffold.proudStories}
-    proudPhotos={homepageSections.clipsScaffold.proudPhotos}
     bestClips={data.bestClips}
   />
 
@@ -157,7 +156,7 @@
   .container {
     --content-bar-gap: var(--spacing-md);
     padding-top: calc(var(--spacing-xxs) + 2px);
-    padding-bottom: calc(var(--spacing-xxl) + var(--spacing-xxl));
+    padding-bottom: 0.5rem;
   }
 
   .container :global(.rule) {
@@ -225,10 +224,22 @@
     text-transform: uppercase;
   }
 
-  @include mobile {
+  @media (max-width: 900px) {
     .banner-inner {
       padding-left: var(--spacing-xs);
       padding-right: var(--spacing-xs);
+    }
+
+    .container :global(.rule) {
+      width: min(100%, 24rem);
+      margin-left: auto;
+      margin-right: auto;
+      margin-top: var(--content-bar-gap);
+      margin-bottom: var(--content-bar-gap);
+    }
+
+    .container {
+      padding-bottom: 0.25rem;
     }
   }
 

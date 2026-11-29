@@ -177,4 +177,23 @@ Next, I'm exploring machine learning tools for document analysis."
     flex-wrap: wrap;
     gap: var(--spacing-sm);
   }
+
+  @media (max-width: 900px) {
+    .profile {
+      border-bottom: none;
+      position: relative;
+      padding-bottom: var(--content-bar-gap, var(--spacing-md));
+      margin-bottom: var(--content-bar-gap, var(--spacing-md));
+    }
+
+    .profile::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: min(100%, 24rem);
+      border-top: 3px solid var(--color-border);
+    }
+  }
 </style>

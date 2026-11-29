@@ -183,8 +183,17 @@ for real content later.
       grid-template-columns: 1fr;
     }
 
+    .panel-slot {
+      display: grid;
+      justify-items: center;
+    }
+
+    .panel-toggle {
+      width: min(100%, 24rem);
+    }
+
     .panel-content {
-      width: 100%;
+      width: min(100%, 24rem);
       margin-left: 0;
       margin-top: var(--spacing-xs);
       position: relative;

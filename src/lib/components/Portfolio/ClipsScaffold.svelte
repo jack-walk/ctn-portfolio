@@ -4,26 +4,77 @@ ClipsScaffold.svelte — Portfolio clip rows with spotlight and shuffle controls
 -->
 <script>
   import { asset } from '$app/paths';
+  import { browser } from '$app/environment';
+  import { tick } from 'svelte';
 
   const CARDS_PER_ROW = 3;
 
   let {
-    heading = "The latest hits",
-    spotlight = { label: 'Spotlight', items: [] },
-    proudStories = { label: "Stories I'm proud of", shuffleLabel: 'Shuffle stories' },
-    proudPhotos = { label: "Photos I'm proud of", shuffleLabel: 'Shuffle photos', items: [] },
+    heading = '',
+    spotlight = { label: 'The latest hits', items: [] },
+    proudStories = { label: 'From the archive', shuffleLabel: 'Shuffle' },
     bestClips = [],
   } = $props();
 
+  function toTitleCase(value = '') {
+    return value.replace(/\b([a-z])/g, (match) => match.toUpperCase());
+  }
+
+  function formatDisplayDate(value = '') {
+    const raw = `${value}`.trim();
+    if (!raw) {
+      return '';
+    }
+
+    const match = raw.match(/^([A-Za-z.]+)\s+(\d{1,2}),\s*(\d{4})$/);
+    if (!match) {
+      return raw;
+    }
+
+    const [, monthRaw, day, year] = match;
+    const normalizedMonth = monthRaw.replace('.', '').toLowerCase();
+    const monthMap = {
+      january: 'Jan.',
+      jan: 'Jan.',
+      february: 'Feb.',
+      feb: 'Feb.',
+      march: 'Mar.',
+      mar: 'Mar.',
+      april: 'Apr.',
+      apr: 'Apr.',
+      may: 'May',
+      june: 'June',
+      jun: 'June',
+      july: 'July',
+      jul: 'July',
+      august: 'Aug.',
+      aug: 'Aug.',
+      september: 'Sept.',
+      sept: 'Sept.',
+      sep: 'Sept.',
+      october: 'Oct.',
+      oct: 'Oct.',
+      november: 'Nov.',
+      nov: 'Nov.',
+      december: 'Dec.',
+      dec: 'Dec.',
+    };
+
+    const month = monthMap[normalizedMonth] ?? monthRaw;
+    return `${month} ${Number(day)}, ${year}`;
+  }
+
   function normalizeTags(rawTags) {
     if (Array.isArray(rawTags)) {
-      return rawTags.map((tag) => `${tag}`.trim()).filter(Boolean);
+      return rawTags
+        .map((tag) => toTitleCase(`${tag}`.trim()))
+        .filter(Boolean);
     }
 
     if (typeof rawTags === 'string') {
       return rawTags
         .split(',')
-        .map((tag) => tag.trim())
+        .map((tag) => toTitleCase(tag.trim()))
         .filter(Boolean);
     }
 
@@ -47,18 +98,9 @@ ClipsScaffold.svelte — Portfolio clip rows with spotlight and shuffle controls
     (spotlight.items ?? []).slice(0, CARDS_PER_ROW)
   );
 
-  const normalizedPhotos = $derived(
-    (proudPhotos.items ?? []).map((item, index) => ({
-      id: item.id ?? `photo-${index}`,
-      headline: item.headline ?? '',
-      date: item.date ?? '',
-      image: item.image ?? '',
-      imageAlt: item.imageAlt ?? '',
-    }))
-  );
-
   let visibleProudStories = $state([]);
-  let visibleProudPhotos = $state([]);
+  let measuredCardMinHeight = $state(0);
+  let measureGridEl = $state();
 
   function shuffled(items) {
     const copied = [...items];
@@ -96,20 +138,12 @@ ClipsScaffold.svelte — Portfolio clip rows with spotlight and shuffle controls
     visibleProudStories = pickCards(normalizedBestClips, CARDS_PER_ROW);
   });
 
-  $effect(() => {
-    visibleProudPhotos = pickCards(normalizedPhotos, CARDS_PER_ROW);
-  });
-
   function shuffleStories() {
     visibleProudStories = pickCards(
       normalizedBestClips,
       CARDS_PER_ROW,
       visibleProudStories
     );
-  }
-
-  function shufflePhotos() {
-    visibleProudPhotos = pickCards(normalizedPhotos, CARDS_PER_ROW, visibleProudPhotos);
   }
 
   function resolveImage(src = '') {
@@ -126,33 +160,49 @@ ClipsScaffold.svelte — Portfolio clip rows with spotlight and shuffle controls
     return `hsl(${hash} 75% 92%)`;
   }
 
-  function estimateCardHeight(clips = []) {
-    if (!clips.length) {
-      return 290;
+  async function recalculateStoryCardHeight() {
+    if (!browser) {
+      return;
     }
 
-    const estimatedMax = clips.reduce((maxHeight, clip) => {
-      const headlineChars = (clip.headline ?? '').length;
-      const headlineLines = Math.max(2, Math.ceil(headlineChars / 42));
-      const tags = normalizeTags(clip.tags);
-      const tagUnits = tags.reduce((sum, tag) => sum + tag.length + 6, 0);
-      const tagLines = Math.max(1, Math.ceil(tagUnits / 24));
-      const estimatedHeight = 136 + headlineLines * 28 + tagLines * 36;
+    await tick();
 
-      return Math.max(maxHeight, estimatedHeight);
-    }, 0);
+    if (!measureGridEl) {
+      return;
+    }
 
-    return Math.max(290, Math.min(estimatedMax, 520));
+    const measuredCards = measureGridEl.querySelectorAll('.clip-card--measure');
+    let maxHeight = 0;
+
+    for (const card of measuredCards) {
+      maxHeight = Math.max(maxHeight, card.getBoundingClientRect().height);
+    }
+
+    if (maxHeight > 0) {
+      measuredCardMinHeight = Math.ceil(maxHeight);
+    }
   }
 
-  const proudStoryCardMinHeight = $derived(estimateCardHeight(normalizedBestClips));
+  $effect(() => {
+    normalizedBestClips.length;
+    void recalculateStoryCardHeight();
+  });
+
+  $effect(() => {
+    if (!browser) {
+      return;
+    }
+
+    const onResize = () => {
+      void recalculateStoryCardHeight();
+    };
+
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  });
 </script>
 
 <section class="clips-scaffold" aria-label="Reporting clips">
-  {#if heading}
-    <h2>{heading}</h2>
-  {/if}
-
   <section class="clip-row" aria-label={spotlight.label}>
     <div class="clip-row-heading">
       <h3>{spotlight.label}</h3>
@@ -174,7 +224,7 @@ ClipsScaffold.svelte — Portfolio clip rows with spotlight and shuffle controls
           </div>
           <div class="card-content">
             <p class="card-title">{item.headline}</p>
-            <p class="card-meta">{item.outlet} · {item.date}</p>
+            <p class="card-meta">{item.outlet} · {formatDisplayDate(item.date)}</p>
           </div>
         </a>
       {/each}
@@ -194,11 +244,11 @@ ClipsScaffold.svelte — Portfolio clip rows with spotlight and shuffle controls
         <a
           href={item.href}
           class="clip-card clip-card--text"
-          style="--card-min-height: {proudStoryCardMinHeight}px"
+          style="--card-min-height: {measuredCardMinHeight}px"
         >
           <div class="card-content">
             <p class="card-title">{item.headline}</p>
-            <p class="card-meta">{item.outlet} · {item.date}</p>
+            <p class="card-meta">{item.outlet} · {formatDisplayDate(item.date)}</p>
 
             {#if item.tags.length > 0}
               <ul class="tag-list" aria-label="Story tags">
@@ -215,52 +265,49 @@ ClipsScaffold.svelte — Portfolio clip rows with spotlight and shuffle controls
     </div>
   </section>
 
-  <section class="clip-row" aria-label={proudPhotos.label}>
-    <div class="clip-row-heading">
-      <h3>{proudPhotos.label}</h3>
-      <button type="button" class="shuffle-button" onclick={shufflePhotos}>
-        {proudPhotos.shuffleLabel}
-      </button>
-    </div>
+  <div class="measure-grid" aria-hidden="true" bind:this={measureGridEl}>
+    {#each normalizedBestClips as item (item.id)}
+      <article class="clip-card clip-card--text clip-card--measure">
+        <div class="card-content">
+          <p class="card-title">{item.headline}</p>
+          <p class="card-meta">{item.outlet} · {formatDisplayDate(item.date)}</p>
 
-    <div class="clip-grid clip-grid--three">
-      {#each visibleProudPhotos as item (item.id)}
-        <article class="clip-card clip-card--photo">
-          <div class="card-media" class:card-media--placeholder={!item.image}>
-            {#if item.image}
-              <img
-                src={resolveImage(item.image)}
-                alt={item.imageAlt || item.headline}
-                loading="lazy"
-              />
-            {:else}
-              <span aria-hidden="true">Image placeholder</span>
-            {/if}
-          </div>
-          <div class="card-content">
-            <p class="card-title">{item.headline}</p>
-            {#if item.date}
-              <p class="card-meta">{item.date}</p>
-            {/if}
-          </div>
-        </article>
-      {/each}
-    </div>
-  </section>
+          {#if item.tags.length > 0}
+            <ul class="tag-list">
+              {#each item.tags as tag, tagIndex (`measure-${item.id}-${tag}-${tagIndex}`)}
+                <li>
+                  <span class="tag-chip" style="background: {tagHighlight(tag)}">{tag}</span>
+                </li>
+              {/each}
+            </ul>
+          {/if}
+        </div>
+      </article>
+    {/each}
+  </div>
+
 </section>
 
 <style lang="scss">
   @use '$lib/styles' as *;
 
   .clips-scaffold {
+    position: relative;
     display: grid;
     gap: var(--spacing-lg);
   }
 
-  .clips-scaffold h2 {
-    font-size: clamp(var(--font-size-2xl), 4.5vw, var(--font-size-5xl));
-    line-height: var(--leading-tight);
-    margin: 0;
+  .measure-grid {
+    position: absolute;
+    width: 100%;
+    left: 0;
+    top: 0;
+    visibility: hidden;
+    pointer-events: none;
+    z-index: -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--spacing-sm);
   }
 
   .clip-row {
@@ -279,32 +326,51 @@ ClipsScaffold.svelte — Portfolio clip rows with spotlight and shuffle controls
   .clip-row h3 {
     margin: 0;
     width: fit-content;
-    padding: 0.2rem 0.65rem;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--color-accent) 12%, var(--color-white));
-    color: color-mix(in srgb, var(--color-text) 62%, var(--color-white));
-    font-family: var(--font-serif);
+    padding: 0.35rem 0.65rem;
+    border-radius: 2px;
+    border: 1px solid #b5b5b5;
+    background: #dedede;
+    color: #202020;
+    font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+      Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif !important;
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-medium);
     letter-spacing: var(--letter-spacing-wide);
     line-height: 1;
+    text-transform: none;
   }
 
   .shuffle-button {
-    border: var(--border-width-thin) solid var(--color-border);
-    background: var(--color-white);
-    color: var(--color-text);
-    padding: var(--spacing-xxs) var(--spacing-sm);
-    font-size: var(--font-size-xs);
-    font-weight: var(--font-weight-semibold);
+    border: 1px solid #9a9a9a;
+    border-radius: 2px;
+    background: #cfcfcf;
+    color: #1f1f1f;
+    padding: 0.35rem 0.65rem;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+      Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif !important;
     letter-spacing: var(--letter-spacing-wide);
     text-transform: uppercase;
     cursor: pointer;
+    box-shadow: 0 2px 0 #8f8f8f;
+    transition:
+      transform 0.15s ease,
+      box-shadow 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease;
   }
 
   .shuffle-button:hover {
-    border-color: var(--color-accent);
-    color: var(--color-accent);
+    border-color: #6f6f6f;
+    color: #111;
+    transform: translateY(-1px);
+    box-shadow: 0 3px 0 #7f7f7f;
+  }
+
+  .shuffle-button:active {
+    transform: translateY(1px);
+    box-shadow: 0 1px 0 #777;
   }
 
   .clip-grid {
@@ -322,6 +388,24 @@ ClipsScaffold.svelte — Portfolio clip rows with spotlight and shuffle controls
     background: var(--color-white);
     text-decoration: none;
     min-height: 100%;
+  }
+
+  .clip-card--image {
+    min-height: 0;
+    gap: 0.45rem;
+  }
+
+  .clip-card--image .card-content {
+    gap: 0.15rem;
+  }
+
+  .clip-card--image .card-media img {
+    object-fit: cover !important;
+    object-position: center center !important;
+  }
+
+  .clip-card--image .card-meta {
+    padding-bottom: 0.35rem;
   }
 
   a.clip-card:hover {
@@ -355,7 +439,12 @@ ClipsScaffold.svelte — Portfolio clip rows with spotlight and shuffle controls
   }
 
   .clip-card--text {
-    min-height: var(--card-min-height, 290px);
+    min-height: var(--card-min-height, 190px);
+  }
+
+  .clip-card--measure {
+    min-height: 0 !important;
+    height: auto !important;
   }
 
   .card-content {
@@ -374,10 +463,12 @@ ClipsScaffold.svelte — Portfolio clip rows with spotlight and shuffle controls
   .card-meta {
     margin: 0;
     color: color-mix(in srgb, var(--color-medium-gray) 78%, var(--color-white));
-    font-family: var(--font-sans);
+    font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+      Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif !important;
     font-size: var(--font-size-xs);
-    letter-spacing: var(--letter-spacing-wide);
-    text-transform: uppercase;
+    font-weight: var(--font-weight-regular);
+    letter-spacing: normal;
+    text-transform: none;
   }
 
   .tag-list {
@@ -410,6 +501,16 @@ ClipsScaffold.svelte — Portfolio clip rows with spotlight and shuffle controls
       grid-template-columns: 1fr;
     }
 
+    .clip-row-heading {
+      width: min(100%, 24rem);
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .measure-grid {
+      grid-template-columns: 1fr;
+    }
+
     .clip-card {
       width: 100%;
       gap: var(--spacing-xxs);
@@ -420,12 +521,29 @@ ClipsScaffold.svelte — Portfolio clip rows with spotlight and shuffle controls
       aspect-ratio: 4 / 3;
     }
 
+    .clip-card--image {
+      width: min(100%, 24rem);
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .clip-card--text {
+      width: min(100%, 24rem);
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .clip-card--image .card-media {
+      aspect-ratio: 16 / 9;
+      max-height: 13.5rem;
+    }
+
     .card-title {
       font-size: var(--font-size-sm);
     }
 
     .clip-card--text {
-      min-height: var(--card-min-height, 280px);
+      min-height: var(--card-min-height, 190px);
     }
   }
 </style>
