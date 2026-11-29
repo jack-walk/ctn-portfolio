@@ -466,7 +466,7 @@ ClipsScaffold.svelte — Portfolio clip rows with spotlight and shuffle controls
 
   .card-meta {
     margin: 0;
-    color: color-mix(in srgb, var(--color-medium-gray) 78%, var(--color-white));
+    color: var(--color-medium-gray);
     font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI',
       Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif !important;
     font-size: var(--font-size-xs);
