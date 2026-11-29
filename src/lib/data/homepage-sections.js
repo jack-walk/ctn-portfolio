@@ -11,7 +11,7 @@ const homepageSections = {
               {
                 label: 'Reuters:',
                 text: ' Data Journalism Intern',
-                meta: 'June 2026 to September 2026 | New York, NY',
+                meta: 'June 2026 to September 2026 | New York, New York',
               },
               {
                 label: 'Associated Press:',
@@ -21,7 +21,7 @@ const homepageSections = {
               {
                 label: 'Brown University Library:',
                 text: ' GIS and Data Associate',
-                meta: 'Sept. 2022 to May 2023 | Providence, RI',
+                meta: 'Sept. 2022 to May 2023 | Providence, Rhode Island',
               },
             ],
           },
@@ -31,12 +31,12 @@ const homepageSections = {
               {
                 label: 'The Advocate:',
                 text: ' Reporting Fellow',
-                meta: 'Jan. 2026 to June 2026 | New York, NY',
+                meta: 'Jan. 2026 to June 2026 | New York, New York',
               },
               {
                 label: 'WNYC.',
                 text: ' Audio Production Intern',
-                meta: 'Jan. 2026 to June 2026 | New York, NY',
+                meta: 'Jan. 2026 to June 2026 | New York, New York',
               },
               {
                 label: 'West Virginia Public Broadcasting:',
