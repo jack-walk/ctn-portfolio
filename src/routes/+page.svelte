@@ -13,6 +13,10 @@
   let { data } = $props();
   const content = $derived(data.content);
   const homepageSections = $derived(data.homepageSections);
+  const spotlight = $derived({
+    label: homepageSections.clipsScaffold.spotlight.label,
+    items: data.spotlightClips,
+  });
 
   let quartersRemoved = $state(0);
 
@@ -101,7 +105,9 @@
 
   <ClipsScaffold
     heading={homepageSections.clipsScaffold.heading}
-    clipGroups={homepageSections.clipsScaffold.clipGroups}
+    {spotlight}
+    proudStories={homepageSections.clipsScaffold.proudStories}
+    bestClips={data.bestClips}
   />
 
   <Rule />
@@ -150,7 +156,7 @@
   .container {
     --content-bar-gap: var(--spacing-md);
     padding-top: calc(var(--spacing-xxs) + 2px);
-    padding-bottom: calc(var(--spacing-xxl) + var(--spacing-xxl));
+    padding-bottom: 0.75rem;
   }
 
   .container :global(.rule) {
@@ -218,10 +224,27 @@
     text-transform: uppercase;
   }
 
-  @include mobile {
+  @media (max-width: 900px) {
     .banner-inner {
       padding-left: var(--spacing-xs);
       padding-right: var(--spacing-xs);
+    }
+
+    .container :global(.rule) {
+      width: min(100%, 24rem);
+      margin-left: auto;
+      margin-right: auto;
+      margin-top: var(--content-bar-gap);
+      margin-bottom: var(--content-bar-gap);
+    }
+
+    .container {
+      padding-bottom: 0.5rem;
+    }
+
+    .burrow-message {
+      font-size: var(--font-size-base);
+      padding: var(--spacing-sm);
     }
   }
 

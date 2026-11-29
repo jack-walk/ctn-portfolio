@@ -1,11 +1,1 @@
-import content from '$lib/data/content.yaml';
-import homepageSections from '$lib/data/homepage-sections.js';
-
-export const load = () => {
-  return {
-    showHeader: false,
-    showFooter: false,
-    content,
-    homepageSections,
-  };
-};
+// Data for this route is provided by +page.server.js.
